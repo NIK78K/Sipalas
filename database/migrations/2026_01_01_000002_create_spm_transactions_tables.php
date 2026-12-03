@@ -39,6 +39,7 @@ return new class extends Migration
             $table->foreignId('spm_id')->constrained('spms')->cascadeOnDelete();
             $table->foreignId('dokumen_wajib_id')->constrained('dokumen_wajibs')->cascadeOnDelete();
             $table->boolean('is_checked')->default(false);
+            $table->text('catatan')->nullable();
             $table->foreignId('checked_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('checked_at')->nullable();
             $table->timestamps();

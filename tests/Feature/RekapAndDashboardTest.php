@@ -121,6 +121,8 @@ class RekapAndDashboardTest extends TestCase
         ]);
         $spm1->syncChecklists();
         $spm1->checklists()->update(['status' => 'sesuai', 'is_checked' => true]);
+        $spm1->checklists()->where('dokumen_wajib_id', $this->doc1->id)->update(['catatan' => 'Dokumen SP2D lengkap.']);
+        $spm1->checklists()->where('dokumen_wajib_id', $this->doc2->id)->update(['catatan' => 'Dokumen undangan lengkap.']);
 
         // SPM 2: doc1 checked, doc2 UNCHECKED
         $spm2 = Spm::create([
@@ -173,6 +175,10 @@ class RekapAndDashboardTest extends TestCase
         $this->assertTrue($doc1Detail['detail_spms'][0]['is_checked']);
         $this->assertSame('sesuai', $doc1Detail['detail_spms'][0]['document_statuses'][$this->doc1->id]);
         $this->assertSame('Dokumen telah diperiksa.', $doc1Detail['detail_spms'][0]['uraian_belanja']);
+        $this->assertSame(
+            'Dokumen SP2D lengkap.,Dokumen undangan lengkap.',
+            $doc1Detail['detail_spms'][0]['catatan_dokumen']
+        );
         $this->assertSame(
             ['Periksa kelengkapan dokumen.'],
             $doc1Detail['detail_spms'][0]['catatan_pengawas']
@@ -251,7 +257,13 @@ class RekapAndDashboardTest extends TestCase
             'catatan_pemeriksa' => 'Uraian transaksi',
         ]);
         $spm->syncChecklists();
-        $spm->checklists()->where('dokumen_wajib_id', $this->doc1->id)->update(['status' => 'sesuai']);
+        $spm->checklists()->where('dokumen_wajib_id', $this->doc1->id)->update([
+            'status' => 'sesuai',
+            'catatan' => 'Bukti SP2D cocok.',
+        ]);
+        $spm->checklists()->where('dokumen_wajib_id', $this->doc2->id)->update([
+            'catatan' => 'Undangan tersedia.',
+        ]);
 
         Spm::create([
             'satker_id' => $this->satker2->id,
@@ -280,12 +292,14 @@ class RekapAndDashboardTest extends TestCase
             $this->assertSame('Nilai', $sheet->getCell('B1')->getValue());
             $this->assertSame('SP2D', $sheet->getCell('F1')->getValue());
             $this->assertSame('Undangan', $sheet->getCell('G1')->getValue());
-            $this->assertSame('Catatan Pengawas', $sheet->getCell('H1')->getValue());
+            $this->assertSame('Catatan Dokumen', $sheet->getCell('H1')->getValue());
+            $this->assertSame('Catatan Pengawas', $sheet->getCell('I1')->getValue());
             $this->assertSame('Uraian transaksi', $sheet->getCell('A2')->getValue());
             $this->assertSame(1000000, $sheet->getCell('B2')->getValue());
             $this->assertSame('00001A', $sheet->getCell('D2')->getValue());
             $this->assertSame('Sesuai', $sheet->getCell('F2')->getValue());
             $this->assertSame('Belum Dinilai', $sheet->getCell('G2')->getValue());
+            $this->assertSame('Bukti SP2D cocok.,Undangan tersedia.', $sheet->getCell('H2')->getValue());
             $this->assertNull($sheet->getCell('D3')->getValue());
         } finally {
             unlink($path);

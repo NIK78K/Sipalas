@@ -14,6 +14,7 @@ class SpmChecklist extends Model
         'spm_id',
         'dokumen_wajib_id',
         'status',
+        'catatan',
         'is_checked',
         'checked_by',
         'checked_at',

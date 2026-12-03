@@ -32,6 +32,7 @@ interface ChecklistItem {
     spm_id: number;
     dokumen_wajib_id: number;
     status: 'sesuai' | 'tidak_sesuai' | '-' | null;
+    catatan: string | null;
     checked_at: string | null;
     checked_by?: {
         name: string;
@@ -125,11 +126,16 @@ const checklistStatuses = ref<Record<number, string>>(
         props.checklists.map((c) => [c.dokumen_wajib_id, c.status ?? '']),
     ),
 );
+const checklistNotes = ref<Record<number, string>>(
+    Object.fromEntries(
+        props.checklists.map((c) => [c.dokumen_wajib_id, c.catatan ?? '']),
+    ),
+);
 const catatanPemeriksa = ref(props.spm.catatan_pemeriksa || '');
 const hasUnsavedChanges = ref(false);
 
 watch(
-    [checklistStatuses, catatanPemeriksa],
+    [checklistStatuses, checklistNotes, catatanPemeriksa],
     () => {
         hasUnsavedChanges.value = true;
     },
@@ -154,6 +160,7 @@ function saveChecklist() {
         {
             version: props.spm.version,
             statuses: checklistStatuses.value,
+            notes: checklistNotes.value,
             catatan_pemeriksa: catatanPemeriksa.value,
         },
         {
@@ -438,12 +445,13 @@ function deleteCatatan(c: CatatanItem) {
                                 <th class="w-48 px-4 py-2 text-right">
                                     Diperiksa Oleh
                                 </th>
+                                <th class="min-w-64 px-4 py-2">Catatan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y">
                             <tr v-if="checklists.length === 0">
                                 <td
-                                    colspan="4"
+                                    colspan="5"
                                     class="px-4 py-6 text-center text-muted-foreground"
                                 >
                                     Belum ada dokumen wajib yang terdaftar untuk
@@ -520,6 +528,16 @@ function deleteCatatan(c: CatatanItem) {
                                         {{ chk.checked_by.name }}
                                     </span>
                                     <span v-else>-</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <textarea
+                                        v-model="checklistNotes[chk.dokumen_wajib_id]"
+                                        :disabled="!canExamine"
+                                        :aria-label="`Catatan ${chk.dokumen_wajib?.nama ?? 'dokumen'}`"
+                                        rows="2"
+                                        placeholder="Catatan dokumen..."
+                                        class="w-full min-w-56 rounded-md border border-input bg-background px-3 py-2 text-xs focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+                                    />
                                 </td>
                             </tr>
                         </tbody>

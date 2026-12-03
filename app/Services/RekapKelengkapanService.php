@@ -157,8 +157,17 @@ class RekapKelengkapanService
         $totalSpm = $spms->count();
 
         $docs = $akun->activeDokumenWajibs()->get();
+        $notesBySpm = $spms->mapWithKeys(function (Spm $spm) use ($docs) {
+            $notes = $docs->map(function (DokumenWajib $document) use ($spm) {
+                $note = trim((string) $spm->checklists->firstWhere('dokumen_wajib_id', $document->id)?->catatan);
 
-        $documents = $docs->map(function (DokumenWajib $doc) use ($docs, $spms) {
+                return $note === '' ? null : $note;
+            })->filter()->implode(',');
+
+            return [$spm->id => $notes];
+        });
+
+        $documents = $docs->map(function (DokumenWajib $doc) use ($docs, $spms, $notesBySpm) {
             $fulfilled = 0;
             $applicable = 0;
             $missingSpms = [];
@@ -211,6 +220,7 @@ class RekapKelengkapanService
                         ->all(),
                     'link_bukti' => $spm->link_bukti,
                     'is_checked' => $isChecked,
+                    'catatan_dokumen' => $notesBySpm->get($spm->id) ?? '',
                     'document_statuses' => $docs->mapWithKeys(function (DokumenWajib $item) use ($spm) {
                         $itemChecklist = $spm->checklists->firstWhere('dokumen_wajib_id', $item->id);
 

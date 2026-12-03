@@ -165,7 +165,7 @@ class ExportController extends Controller
         $headers = [
             'Uraian Belanja', 'Nilai', 'Jenis', 'No SPM', 'Link',
             ...$documents->pluck('nama')->all(),
-            'Catatan Pengawas', 'Balasan Catatan',
+            'Catatan Dokumen', 'Catatan Pengawas', 'Balasan Catatan',
         ];
 
         $spreadsheet = new Spreadsheet;
@@ -197,6 +197,7 @@ class ExportController extends Controller
                 $spm->link_bukti ?: '-',
             ];
             $checklists = $spm->checklists->keyBy('dokumen_wajib_id');
+            $documentNotes = [];
 
             foreach ($documents as $document) {
                 $values[] = match ($checklists->get($document->id)?->status) {
@@ -205,7 +206,13 @@ class ExportController extends Controller
                     '-' => '-',
                     default => 'Belum Dinilai',
                 };
+
+                $note = trim((string) $checklists->get($document->id)?->catatan);
+                if ($note !== '') {
+                    $documentNotes[] = $note;
+                }
             }
+            $values[] = $documentNotes ? implode(',', $documentNotes) : '-';
             $values[] = $notes ?: '-';
             $values[] = $replies ?: '-';
 

@@ -240,9 +240,15 @@ class SpmTransactionTest extends TestCase
                 $this->doc1->id => '-',
                 $this->doc2->id => 'tidak_sesuai',
             ],
+            'notes' => [
+                $this->doc1->id => 'Dokumen SP2D perlu perbaikan.',
+                $this->doc2->id => 'Nomor SPM tidak terbaca.',
+            ],
         ])->assertSessionHasNoErrors();
 
         $spm->refresh();
+        $this->assertSame('Dokumen SP2D perlu perbaikan.', $spm->checklists()->where('dokumen_wajib_id', $this->doc1->id)->value('catatan'));
+        $this->assertSame('Nomor SPM tidak terbaca.', $spm->checklists()->where('dokumen_wajib_id', $this->doc2->id)->value('catatan'));
         $this->assertEquals(1, $spm->total_docs_count);
         $this->assertEquals(0, $spm->checked_count);
         $this->assertFalse($spm->is_lengkap);
@@ -255,6 +261,7 @@ class SpmTransactionTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->assertTrue($spm->fresh()->is_lengkap);
+        $this->assertSame('Dokumen SP2D perlu perbaikan.', $spm->checklists()->where('dokumen_wajib_id', $this->doc1->id)->value('catatan'));
     }
 
     public function test_checklist_rejects_unknown_status_values(): void
@@ -281,6 +288,12 @@ class SpmTransactionTest extends TestCase
             'dokumen_wajib_id' => $this->doc1->id,
             'status' => null,
         ]);
+
+        $this->actingAs($admin)->post(route('spm.checklist.update', $spm), [
+            'version' => 1,
+            'statuses' => [$this->doc1->id => null],
+            'notes' => [999999 => 'Catatan tidak dikenal'],
+        ])->assertSessionHasErrors('notes');
     }
 
     public function test_additional_notes_creation_and_15_minute_deletion_rule(): void
