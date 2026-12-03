@@ -84,6 +84,10 @@ const months = [
 ];
 
 const detailSpms = computed(() => props.documents[0]?.detail_spms ?? []);
+const exportUrl = computed(() => {
+    const params = new URLSearchParams(props.filters);
+    return `/ekspor/kelengkapan/${props.account.id}?${params.toString()}`;
+});
 
 function formatRupiah(val: number): string {
     return new Intl.NumberFormat('id-ID', {
@@ -132,6 +136,12 @@ function formatRupiah(val: number): string {
                         </p>
                     </div>
                 </div>
+                <Button as-child variant="outline" class="w-fit">
+                    <a :href="exportUrl">
+                        <FileSpreadsheet class="mr-2 h-4 w-4" />
+                        Export Excel
+                    </a>
+                </Button>
             </div>
 
             <!-- SPM Detail Table -->

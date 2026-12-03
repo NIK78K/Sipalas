@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AkunBelanja;
 use App\Models\Spm;
 use App\Services\RekapKelengkapanService;
 use Illuminate\Http\Request;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -132,6 +135,94 @@ class ExportController extends Controller
         }
 
         $filename = 'Rekap_List_Kelengkapan_' . date('Ymd_His') . '.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function exportKelengkapanDetail(Request $request, AkunBelanja $akun): StreamedResponse
+    {
+        $query = Spm::query()
+            ->where('akun_belanja_id', $akun->id)
+            ->with(['satker', 'checklists', 'catatans.user', 'catatans.replies.user']);
+
+        if ($request->filled('satker_id')) {
+            $query->where('satker_id', (int) $request->input('satker_id'));
+        }
+        if ($request->filled('tahun')) {
+            $query->where('tahun', (int) $request->input('tahun'));
+        }
+        if ($request->filled('bulan')) {
+            $query->where('bulan', (int) $request->input('bulan'));
+        }
+
+        $spms = $query->orderBy('satker_id')->orderBy('bulan')->orderBy('nomor')->get();
+        $documents = $akun->activeDokumenWajibs()->get();
+        $headers = [
+            'Uraian Belanja', 'Kode Akun', 'Nilai', 'Jenis', 'No SPM', 'Link',
+            ...$documents->pluck('nama')->all(),
+            'Catatan Pengawas', 'Balasan Catatan',
+        ];
+
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Detail Kelengkapan');
+
+        foreach ($headers as $index => $header) {
+            $column = Coordinate::stringFromColumnIndex($index + 1);
+            $sheet->setCellValueExplicit("{$column}1", $header, DataType::TYPE_STRING);
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+
+        foreach ($spms as $index => $spm) {
+            $notes = $spm->catatans
+                ->filter(fn ($note) => in_array($note->user?->role, ['admin', 'operator'], true))
+                ->pluck('isi')
+                ->implode("\n");
+            $replies = $spm->catatans
+                ->flatMap(fn ($note) => $note->replies
+                    ->filter(fn ($reply) => $reply->user?->role === 'user')
+                    ->pluck('isi'))
+                ->implode("\n");
+
+            $values = [
+                $spm->catatan_pemeriksa ?: '-',
+                $akun->kode,
+                $spm->nilai_transaksi,
+                $spm->jenis,
+                $spm->nomor,
+                $spm->link_bukti ?: '-',
+            ];
+            $checklists = $spm->checklists->keyBy('dokumen_wajib_id');
+
+            foreach ($documents as $document) {
+                $values[] = match ($checklists->get($document->id)?->status) {
+                    'sesuai' => 'Sesuai',
+                    'tidak_sesuai' => 'Tidak Sesuai',
+                    '-' => '-',
+                    default => 'Belum Dinilai',
+                };
+            }
+            $values[] = $notes ?: '-';
+            $values[] = $replies ?: '-';
+
+            foreach ($values as $columnIndex => $value) {
+                $column = Coordinate::stringFromColumnIndex($columnIndex + 1);
+                $cell = "{$column}".($index + 2);
+
+                if (is_int($value) || is_float($value)) {
+                    $sheet->setCellValue($cell, $value);
+                } else {
+                    $sheet->setCellValueExplicit($cell, (string) $value, DataType::TYPE_STRING);
+                }
+            }
+        }
+
+        $filename = 'Detail_Kelengkapan_'.$akun->kode.'_'.date('Ymd_His').'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
             $writer = new Xlsx($spreadsheet);

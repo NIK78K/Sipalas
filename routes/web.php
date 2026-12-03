@@ -15,6 +15,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Ekspor Excel (FR-28)
     Route::get('/ekspor/spm', [\App\Http\Controllers\ExportController::class, 'exportSpm'])->name('ekspor.spm');
     Route::get('/ekspor/kelengkapan', [\App\Http\Controllers\ExportController::class, 'exportKelengkapan'])->name('ekspor.kelengkapan');
+    Route::get('/ekspor/kelengkapan/{akun}', [\App\Http\Controllers\ExportController::class, 'exportKelengkapanDetail'])->name('ekspor.kelengkapan.detail');
 
     Route::middleware('role:operator')->group(function () {
         Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');

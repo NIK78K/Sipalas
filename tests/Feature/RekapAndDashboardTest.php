@@ -9,6 +9,7 @@ use App\Models\Spm;
 use App\Models\User;
 use App\Services\RekapKelengkapanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\TestCase;
 
 class RekapAndDashboardTest extends TestCase
@@ -234,5 +235,61 @@ class RekapAndDashboardTest extends TestCase
         $responseRekap = $this->actingAs($user)->get(route('ekspor.kelengkapan'));
         $responseRekap->assertOk();
         $responseRekap->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    public function test_detail_kelengkapan_export_matches_table_columns_and_filters(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $spm = Spm::create([
+            'satker_id' => $this->satker1->id,
+            'akun_belanja_id' => $this->akun->id,
+            'tahun' => 2026,
+            'bulan' => 1,
+            'nomor' => '00001A',
+            'jenis' => 'LS',
+            'nilai_transaksi' => 1000000,
+            'catatan_pemeriksa' => 'Uraian transaksi',
+        ]);
+        $spm->syncChecklists();
+        $spm->checklists()->where('dokumen_wajib_id', $this->doc1->id)->update(['status' => 'sesuai']);
+
+        Spm::create([
+            'satker_id' => $this->satker2->id,
+            'akun_belanja_id' => $this->akun->id,
+            'tahun' => 2026,
+            'bulan' => 2,
+            'nomor' => '00002A',
+            'jenis' => 'LS',
+            'nilai_transaksi' => 2000000,
+        ]);
+
+        $response = $this->actingAs($user)->get(route('ekspor.kelengkapan.detail', [
+            'akun' => $this->akun,
+            'satker_id' => $this->satker1->id,
+            'tahun' => 2026,
+            'bulan' => 1,
+        ]));
+        $response->assertOk();
+
+        $path = tempnam(sys_get_temp_dir(), 'kelengkapan-');
+        file_put_contents($path, $response->streamedContent());
+
+        try {
+            $sheet = IOFactory::load($path)->getActiveSheet();
+            $this->assertSame('Uraian Belanja', $sheet->getCell('A1')->getValue());
+            $this->assertSame('Kode Akun', $sheet->getCell('B1')->getValue());
+            $this->assertSame('SP2D', $sheet->getCell('G1')->getValue());
+            $this->assertSame('Undangan', $sheet->getCell('H1')->getValue());
+            $this->assertSame('Catatan Pengawas', $sheet->getCell('I1')->getValue());
+            $this->assertSame('Uraian transaksi', $sheet->getCell('A2')->getValue());
+            $this->assertSame('521211', $sheet->getCell('B2')->getValue());
+            $this->assertSame(1000000, $sheet->getCell('C2')->getValue());
+            $this->assertSame('00001A', $sheet->getCell('E2')->getValue());
+            $this->assertSame('Sesuai', $sheet->getCell('G2')->getValue());
+            $this->assertSame('Belum Dinilai', $sheet->getCell('H2')->getValue());
+            $this->assertNull($sheet->getCell('E3')->getValue());
+        } finally {
+            unlink($path);
+        }
     }
 }
