@@ -163,7 +163,7 @@ class ExportController extends Controller
         $spms = $query->orderBy('satker_id')->orderBy('bulan')->orderBy('nomor')->get();
         $documents = $akun->activeDokumenWajibs()->get();
         $headers = [
-            'Uraian Belanja', 'Kode Akun', 'Nilai', 'Jenis', 'No SPM', 'Link',
+            'Uraian Belanja', 'Nilai', 'Jenis', 'No SPM', 'Link',
             ...$documents->pluck('nama')->all(),
             'Catatan Pengawas', 'Balasan Catatan',
         ];
@@ -191,7 +191,6 @@ class ExportController extends Controller
 
             $values = [
                 $spm->catatan_pemeriksa ?: '-',
-                $akun->kode,
                 $spm->nilai_transaksi,
                 $spm->jenis,
                 $spm->nomor,

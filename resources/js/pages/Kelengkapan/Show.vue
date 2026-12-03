@@ -157,27 +157,22 @@ function formatRupiah(val: number): string {
                                 Uraian Belanja
                             </th>
                             <th
-                                class="sticky left-48 z-10 w-24 border-r border-border bg-muted/40 px-3 py-3"
-                            >
-                                Kode Akun
-                            </th>
-                            <th
-                                class="sticky left-[288px] z-10 w-28 border-r border-border bg-muted/40 px-3 py-3 text-right"
+                                class="sticky left-48 z-10 w-28 border-r border-border bg-muted/40 px-3 py-3 text-right"
                             >
                                 Nilai
                             </th>
                             <th
-                                class="sticky left-[400px] z-10 w-24 border-r border-border bg-muted/40 px-3 py-3"
+                                class="sticky left-[304px] z-10 w-24 border-r border-border bg-muted/40 px-3 py-3"
                             >
                                 Jenis
                             </th>
                             <th
-                                class="sticky left-[496px] z-10 w-28 border-r border-border bg-muted/40 px-3 py-3"
+                                class="sticky left-[400px] z-10 w-28 border-r border-border bg-muted/40 px-3 py-3"
                             >
                                 No SPM
                             </th>
                             <th
-                                class="sticky left-[608px] z-10 w-20 border-r-2 border-border bg-muted/40 px-3 py-3"
+                                class="sticky left-[512px] z-10 w-20 border-r-2 border-border bg-muted/40 px-3 py-3"
                             >
                                 Link
                             </th>
@@ -195,7 +190,7 @@ function formatRupiah(val: number): string {
                     <tbody class="divide-y">
                         <tr v-if="detailSpms.length === 0">
                             <td
-                                :colspan="8 + documents.length"
+                                :colspan="7 + documents.length"
                                 class="px-4 py-8 text-center text-muted-foreground"
                             >
                                 Belum ada SPM untuk filter ini.
@@ -214,22 +209,17 @@ function formatRupiah(val: number): string {
                                 </p>
                             </td>
                             <td
-                                class="sticky left-48 z-10 w-24 border-r border-border bg-card px-3 py-3 align-top font-mono"
-                            >
-                                {{ account.kode }}
-                            </td>
-                            <td
-                                class="sticky left-[288px] z-10 w-28 border-r border-border bg-card px-3 py-3 text-right align-top font-mono"
+                                class="sticky left-48 z-10 w-28 border-r border-border bg-card px-3 py-3 text-right align-top font-mono"
                             >
                                 {{ formatRupiah(mspm.nilai_transaksi) }}
                             </td>
                             <td
-                                class="sticky left-[400px] z-10 w-24 border-r border-border bg-card px-3 py-3 align-top"
+                                class="sticky left-[304px] z-10 w-24 border-r border-border bg-card px-3 py-3 align-top"
                             >
                                 {{ mspm.jenis }}
                             </td>
                             <td
-                                class="sticky left-[496px] z-10 w-28 border-r border-border bg-card px-3 py-3 align-top"
+                                class="sticky left-[400px] z-10 w-28 border-r border-border bg-card px-3 py-3 align-top"
                             >
                                 <Link
                                     :href="`/spm/${mspm.id}`"
@@ -239,7 +229,7 @@ function formatRupiah(val: number): string {
                                 </Link>
                             </td>
                             <td
-                                class="sticky left-[608px] z-10 w-20 border-r-2 border-border bg-card px-3 py-3 align-top"
+                                class="sticky left-[512px] z-10 w-20 border-r-2 border-border bg-card px-3 py-3 align-top"
                             >
                                 <a
                                     v-if="mspm.link_bukti"

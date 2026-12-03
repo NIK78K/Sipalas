@@ -277,17 +277,16 @@ class RekapAndDashboardTest extends TestCase
         try {
             $sheet = IOFactory::load($path)->getActiveSheet();
             $this->assertSame('Uraian Belanja', $sheet->getCell('A1')->getValue());
-            $this->assertSame('Kode Akun', $sheet->getCell('B1')->getValue());
-            $this->assertSame('SP2D', $sheet->getCell('G1')->getValue());
-            $this->assertSame('Undangan', $sheet->getCell('H1')->getValue());
-            $this->assertSame('Catatan Pengawas', $sheet->getCell('I1')->getValue());
+            $this->assertSame('Nilai', $sheet->getCell('B1')->getValue());
+            $this->assertSame('SP2D', $sheet->getCell('F1')->getValue());
+            $this->assertSame('Undangan', $sheet->getCell('G1')->getValue());
+            $this->assertSame('Catatan Pengawas', $sheet->getCell('H1')->getValue());
             $this->assertSame('Uraian transaksi', $sheet->getCell('A2')->getValue());
-            $this->assertSame('521211', $sheet->getCell('B2')->getValue());
-            $this->assertSame(1000000, $sheet->getCell('C2')->getValue());
-            $this->assertSame('00001A', $sheet->getCell('E2')->getValue());
-            $this->assertSame('Sesuai', $sheet->getCell('G2')->getValue());
-            $this->assertSame('Belum Dinilai', $sheet->getCell('H2')->getValue());
-            $this->assertNull($sheet->getCell('E3')->getValue());
+            $this->assertSame(1000000, $sheet->getCell('B2')->getValue());
+            $this->assertSame('00001A', $sheet->getCell('D2')->getValue());
+            $this->assertSame('Sesuai', $sheet->getCell('F2')->getValue());
+            $this->assertSame('Belum Dinilai', $sheet->getCell('G2')->getValue());
+            $this->assertNull($sheet->getCell('D3')->getValue());
         } finally {
             unlink($path);
         }

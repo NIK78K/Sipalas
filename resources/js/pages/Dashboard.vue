@@ -12,7 +12,6 @@ import {
     FileText,
     ArrowUpRight,
     TrendingUp,
-    Coins,
 } from '@lucide/vue';
 
 interface SatkerSummary {
@@ -30,7 +29,6 @@ interface TotalsSummary {
     total_spm: number;
     total_lengkap: number;
     total_kurang: number;
-    total_nilai: number;
     overall_percent: number;
 }
 
@@ -118,7 +116,7 @@ function formatRupiah(val: number): string {
             </div>
 
             <!-- Top Metric Cards -->
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div class="rounded-xl border bg-card p-5 shadow-sm space-y-2">
                     <div class="flex items-center justify-between text-muted-foreground">
                         <span class="text-xs font-semibold uppercase tracking-wider">Total SPM</span>
@@ -146,16 +144,6 @@ function formatRupiah(val: number): string {
                     <p class="text-xs text-muted-foreground">Perlu verifikasi atau tindak lanjut</p>
                 </div>
 
-                <div class="rounded-xl border bg-card p-5 shadow-sm space-y-2">
-                    <div class="flex items-center justify-between text-muted-foreground">
-                        <span class="text-xs font-semibold uppercase tracking-wider">Total Nilai Anggaran</span>
-                        <Coins class="h-4 w-4 text-primary" />
-                    </div>
-                    <div class="text-2xl font-extrabold font-mono text-primary truncate" :title="formatRupiah(totals.total_nilai)">
-                        {{ formatRupiah(totals.total_nilai) }}
-                    </div>
-                    <p class="text-xs text-muted-foreground">Realisasi SPM terperiksa</p>
-                </div>
             </div>
 
             <!-- Satker Grid Overview (FR-20) -->
