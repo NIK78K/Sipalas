@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Button } from '@/components/ui/button';
@@ -85,6 +85,43 @@ const months = [
 ];
 
 const detailSpms = computed(() => props.documents[0]?.detail_spms ?? []);
+const currentPage = ref(1);
+const pageSize = 10;
+const totalPages = computed(() =>
+    Math.ceil(detailSpms.value.length / pageSize),
+);
+const paginationItems = computed((): Array<number | 'ellipsis'> => {
+    const lastPage = totalPages.value;
+
+    if (lastPage <= 7) {
+        return Array.from({ length: lastPage }, (_, index) => index + 1);
+    }
+
+    const firstPage = Math.max(2, currentPage.value - 2);
+    const finalPage = Math.min(lastPage - 1, currentPage.value + 2);
+
+    return [
+        1,
+        ...(firstPage > 2 ? (['ellipsis'] as const) : []),
+        ...Array.from(
+            { length: finalPage - firstPage + 1 },
+            (_, index) => firstPage + index,
+        ),
+        ...(finalPage < lastPage - 1 ? (['ellipsis'] as const) : []),
+        lastPage,
+    ];
+});
+const paginatedSpms = computed(() =>
+    detailSpms.value.slice(
+        (currentPage.value - 1) * pageSize,
+        currentPage.value * pageSize,
+    ),
+);
+
+watch(detailSpms, () => {
+    currentPage.value = 1;
+});
+
 const exportUrl = computed(() => {
     const params = new URLSearchParams(props.filters);
     return `/ekspor/kelengkapan/${props.account.id}?${params.toString()}`;
@@ -199,7 +236,7 @@ function formatRupiah(val: number): string {
                             </td>
                         </tr>
                         <tr
-                            v-for="mspm in detailSpms"
+                            v-for="mspm in paginatedSpms"
                             :key="mspm.id"
                             class="hover:bg-muted/20"
                         >
@@ -323,6 +360,48 @@ function formatRupiah(val: number): string {
                         </tr>
                     </tbody>
                 </table>
+            </div>
+            <div v-if="totalPages > 1" class="flex items-center justify-between">
+                <p class="text-sm text-muted-foreground">
+                    Total: {{ detailSpms.length }} SPM
+                </p>
+                <div class="flex gap-1">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :disabled="currentPage === 1"
+                        @click="currentPage--"
+                    >
+                        « Sebelumnya
+                    </Button>
+                    <template
+                        v-for="(item, index) in paginationItems"
+                        :key="index"
+                    >
+                        <Button
+                            v-if="typeof item === 'number'"
+                            :variant="item === currentPage ? 'default' : 'outline'"
+                            size="sm"
+                            @click="currentPage = item"
+                        >
+                            {{ item }}
+                        </Button>
+                        <span
+                            v-else
+                            class="px-3 py-1 text-xs text-muted-foreground"
+                        >
+                            ...
+                        </span>
+                    </template>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        :disabled="currentPage === totalPages"
+                        @click="currentPage++"
+                    >
+                        Berikutnya »
+                    </Button>
+                </div>
             </div>
         </div>
     </AppLayout>
